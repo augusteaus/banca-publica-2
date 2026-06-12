@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sitio Web Single Page</title>
+    <style>
+        /* --- ESTILOS GENERALES (CSS) --- */
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --light-gray: #f4f4f4;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+
+        /* --- CABECERA Y CARRUSEL --- */
+        header {
+            position: relative;
+            width: 100%;
+            height: 400px; /* Altura del banner */
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        .carousel-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .carousel-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-slide.active {
+            opacity: 1;
+        }
+
+        /* Texto superpuesto en el banner */
+        .banner-text {
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Fecha y Hora en la esquina inferior */
+        #datetime-box {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        /* --- BARRA DE NAVEGACIÓN --- */
+        nav {
+            background-color: var(--primary-color);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--accent-color);
+        }
+
+        /* --- SECCIONES ALTERNADAS --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .section-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 60px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* Alternar orden: Imagen a la izquierda (Impar) */
+        .section-item:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        /* Alternar orden: Imagen a la derecha (Par) */
+        .section-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .section-img, .section-content {
+            flex: 1;
+            width: 50%;
+        }
+
+        .section-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            min-height: 300px;
+        }
+
+        .section-content {
+            padding: 40px;
+        }
+
+        .section-content h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        /* --- PIE DE PÁGINA --- */
+        footer {
+            background-color: #1a252f;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+
+        .footer-col {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-col h3 {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--accent-color);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        /* --- RESPONSIVE (MÓVILES) --- */
+        @media (max-width: 768px) {
+            header { height: 250px; }
+            
+            .section-item, 
+            .section-item:nth-child(odd),
+            .section-item:nth-child(even) {
+                flex-direction: column;
+            }
+
+            .section-img, .section-content {
+                width: 100%;
+            }
+
+            .section-img img {
+                height: 200px;
+                min-height: auto;
+            }
+            
+            .banner-text { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENCABEZADO Y CARRUSEL -->
+    <header>
+        <div class="carousel-container" id="carousel">
+            <!-- Las imágenes se cargan desde JS, aquí solo placeholders -->
+            <div class="carousel-slide active" style="background-image: url('https://placehold.co/1920x600/2c3e50/FFF?text=Bienvenido+1');">
+                <div class="banner-text">Innovación y Tecnología</div>
+            </div>
+            <div class="carousel-slide" style="background-image: url('https://placehold.co/1920x600/e74c3c/FFF?text=Bienvenido+2');">
+                <div class="banner-text">Diseño Moderno</div>
+            </div>
+            <div class="carousel-slide" style="background-image: url('https://placehold.co/1920x600/27ae60/FFF?text=Bienvenido+3');">
+                <div class="banner-text">Calidad Asegurada</div>
+            </div>
+        </div>
+
+        <!-- Fecha y Hora -->
+        <div id="datetime-box">
+            <span id="date-display">Cargando fecha...</span> | <span id="time-display">--:--:--</span>
+        </div>
+    </header>
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav>
+        <ul>
+            <li><a href="#">Inicio</a></li>
+            <li><a href="#seccion1">Servicios</a></li>
+            <li><a href="#seccion2">Nosotros</a></li>
+            <li><a href="#seccion3">Proyectos</a></li>
+            <li><a href="#seccion4">Blog</a></li>
+            <li><a href="#footer">Contacto</a></li>
+        </ul>
+    </nav>
+
+    <!-- SECCIONES ALTERNADAS -->
+    <main class="container">
+        
+        <!-- Sección 1: Imagen Izquierda -->
+        <section class="section-item" id="seccion1">
+            <div class="section-img">
+                <img src="https://placehold.co/600x400/3498db/fff?text=Imagen+1" alt="Imagen 1">
+            </div>
+            <div class="section-content">
+                <h2>Nuestra Misión</h2>
+                <p>Somos una empresa comprometida con la excelencia. Nos dedicamos a proporcionar soluciones integrales que ayudan a nuestros clientes a crecer en un mercado digital cambiante.</p>
+            </div>
+        </section>
+
+        <!-- Sección 2: Imagen Derecha (Orden Inverso) -->
+        <section class="section-item" id="seccion2">
+            <div class="section-img">
+                <img src="https://placehold.co/600x400/9b59b6/fff?text=Imagen+2" alt="Imagen 2">
+            </div>
+            <div class="section-content">
+                <h2>Servicios de Desarrollo</h2>
+                <p>Ofrecemos desarrollo web a medida, aplicaciones móviles y sistemas de gestión. Nuestro equipo de expertos utiliza las últimas tecnologías del mercado.</p>
+            </div>
+        </section>
+
+        <!-- Sección 3: Imagen Izquierda -->
+        <section class="section-item" id="seccion3">
+            <div class="section-img">
+                <img src="https://placehold.co/600x400/e67e22/fff?text=Imagen+3" alt="Imagen 3">
+            </div>
+            <div class="section-content">
+                <h2>Marketing Digital</h2>
+                <p>Potencia tu marca con nuestras estrategias de SEO y redes sociales. Aumentamos tu visibilidad y conversiones de manera orgánica.</p>
+            </div>
+        </section>
+
+        <!-- Sección 4: Imagen Derecha -->
+        <section class="section-item" id="seccion4">
+            <div class="section-img">
+                <img src="https://placehold.co/600x400/1abc9c/fff?text=Imagen+4" alt="Imagen 4">
+            </div>
+            <div class="section-content">
+                <h2>Consultoría IT</h2>
+                <p>Te asesoramos para tomar las mejores decisiones tecnológicas para tu empresa. Analizamos tu infraestructura y optimizamos costos.</p>
+            </div>
+        </section>
+
+        <!-- Sección 5: Imagen Izquierda -->
+        <section class="section-item" id="seccion5">
+            <div class="section-img">
+                <img src="https://placehold.co/600x400/e74c3c/fff?text=Imagen+5" alt="Imagen 5">
+            </div>
+            <div class="section-content">
+                <h2>Soporte Técnico</h2>
+                <p>Nuestro equipo de soporte está disponible 24/7 para resolver cualquier incidencia. Tu tranquilidad es nuestra prioridad.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer id="footer">
+        <div class="footer-content">
+            <div class="footer-col">
+                <h3>Dirección</h3>
+                <p>Avenida Principal 123,<br>Ciudad de Tecnología,<br>CP 45000, México.</p>
+            </div>
+            <div class="footer-col">
+                <h3>Contacto</h3>
+                <p>Email: contacto@empresa.com<br>Teléfono: +52 55 1234 5678</p>
+            </div>
+            <div class="footer-col">
+                <h3>Contrataciones</h3>
+                <p>¿Te interesa trabajar con nosotros?<br>Envía tu CV a: rrhh@empresa.com</p>
+            </div>
+        </div>
+        <p style="margin-top: 20px; font-size: 0.8rem;">&copy; 2023 Mi Empresa S.A. Todos los derechos reservados.</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- LÓGICA DEL RELOJ Y FECHA ---
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Formato Fecha
+            const optionsDate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateStr = now.toLocaleDateString('es-ES', optionsDate);
+            
+            // Formato Hora
+            const timeStr = now.toLocaleTimeString('es-ES');
+
+            // Inyectar al HTML
+            document.getElementById('date-display').textContent = dateStr;
+            document.getElementById('time-display').textContent = timeStr;
+        }
+
+        // Actualizar cada segundo
+        setInterval(updateDateTime, 1000);
+        // Llamada inicial
+        updateDateTime();
+
+
+        // --- LÓGICA DEL CARRUSEL (BANNER) ---
+        const slides = document.querySelectorAll('.carousel-slide');
+        let currentSlide = 0;
+        const slideInterval = 3000; // 3 segundos
+
+        function nextSlide() {
+            // Quitar clase active del actual
+            slides[currentSlide].classList.remove('active');
+            
+            // Calcular siguiente
+            currentSlide = (currentSlide + 1) % slides.length;
+            
+            // Añadir clase active al nuevo
+            slides[currentSlide].classList.add('active');
+        }
+
+        // Iniciar carrusel automático
+        setInterval(nextSlide, slideInterval);
+    </script>
+</body>
+</html>
